@@ -240,6 +240,11 @@
   border-left: 3px solid var(--cizgi);
   color: var(--soluk);
 }
+.cevap-markdown .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: 2px;
+}
 .cevap-markdown hr {
   margin-block: 1.25em;
   border: 0;

@@ -2,6 +2,10 @@ import { useState } from 'react'
 import Markdown, { type Components } from 'react-markdown'
 import remarkBreaks from 'remark-breaks'
 import remarkGfm from 'remark-gfm'
+import remarkMath from 'remark-math'
+import rehypeKatex from 'rehype-katex'
+import 'katex/dist/katex.min.css'
+import { matematigiHazirla } from './matematik'
 import type { Bicim, Cevap } from '../../api/tipler'
 import { CevapAlti } from '../../parcalar/CevapAlti'
 import { CevapGorseli } from '../../parcalar/grafik/CevapGorseli'
@@ -66,10 +70,11 @@ export function TurKarti({ t, son, taze, raporda, mesgul, sira, gonder, raporAc,
           {c && DURUM_ETIKETI[c.durum] && <span className="durum-etiketi">{DURUM_ETIKETI[c.durum]}</span>}
           <Markdown
             disallowedElements={['img']}
-            remarkPlugins={[remarkGfm, remarkBreaks]}
+            remarkPlugins={[remarkGfm, remarkMath, remarkBreaks]}
+            rehypePlugins={[[rehypeKatex, { throwOnError: false, strict: false }]]}
             components={markdownBilesenleri}
           >
-            {c?.metin ?? t.akisMetni}
+            {matematigiHazirla(c?.metin ?? t.akisMetni ?? '')}
           </Markdown>
         </div>
       )}

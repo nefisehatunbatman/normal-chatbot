@@ -118,6 +118,8 @@ describe('Markdown yanıtları', () => {
       '',
       '- [x] Bitti',
       '',
+      'Ok: $\\rightarrow$ ve \\(x^2\\)',
+      '',
       '[Örnek](https://example.com) [Güvensiz](javascript:alert%281%29) ![İzleyici](https://example.com/pixel.png)',
     ].join('\n')
     const anahtar = 'normal-chatbot-conversations'
@@ -140,6 +142,8 @@ describe('Markdown yanıtları', () => {
       expect(container.querySelector('pre > code')?.textContent).toBe('  const x = 1\n  const y = 2\n')
       expect(screen.getByRole('cell', { name: 'Değer' })).toBeTruthy()
       expect(container.querySelector('.contains-task-list input[type="checkbox"]')).toBeTruthy()
+      expect(container.querySelectorAll('.katex')).toHaveLength(2)
+      expect(container.textContent).not.toContain('\\rightarrow$')
       const baglanti = screen.getByRole('link', { name: 'Örnek' })
       expect(baglanti.getAttribute('target')).toBe('_blank')
       expect(baglanti.getAttribute('rel')).toBe('noopener noreferrer')
