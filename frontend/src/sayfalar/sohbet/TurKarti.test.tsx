@@ -116,7 +116,9 @@ describe('Markdown yanıtları', () => {
       '| --- |',
       '| Değer |',
       '',
-      '[Güvensiz](javascript:alert%281%29) ![İzleyici](https://example.com/pixel.png)',
+      '- [x] Bitti',
+      '',
+      '[Örnek](https://example.com) [Güvensiz](javascript:alert%281%29) ![İzleyici](https://example.com/pixel.png)',
     ].join('\n')
     const anahtar = 'normal-chatbot-conversations'
     const kayit = JSON.stringify([
@@ -137,6 +139,10 @@ describe('Markdown yanıtları', () => {
       expect(container.querySelector('ol[start="3"] > li')?.textContent).toBe('Adım')
       expect(container.querySelector('pre > code')?.textContent).toBe('  const x = 1\n  const y = 2\n')
       expect(screen.getByRole('cell', { name: 'Değer' })).toBeTruthy()
+      expect(container.querySelector('.contains-task-list input[type="checkbox"]')).toBeTruthy()
+      const baglanti = screen.getByRole('link', { name: 'Örnek' })
+      expect(baglanti.getAttribute('target')).toBe('_blank')
+      expect(baglanti.getAttribute('rel')).toBe('noopener noreferrer')
       expect(screen.getByText('Güvensiz').getAttribute('href')).toBeFalsy()
       expect(container.querySelector('img')).toBeNull()
       expect(localStorage.getItem(anahtar)).toBe(kayit)

@@ -212,8 +212,38 @@
 .cevap-markdown > .durum-etiketi + p:first-of-type {
   display: inline;
 }
+/* .ic p genel sıfırlaması Markdown paragraflarını birbirine yapıştırıyordu. */
+.cevap-markdown p {
+  margin-block: 0.75em;
+}
 .cevap-markdown :is(ol, ul) {
   padding-inline-start: 1.5em;
+}
+.cevap-markdown li + li {
+  margin-top: 0.25em;
+}
+.cevap-markdown li > p {
+  margin-block: 0.25em;
+}
+.cevap-markdown .contains-task-list {
+  list-style: none;
+  padding-inline-start: 0.25em;
+}
+.cevap-markdown .task-list-item input {
+  margin: 0 0.5em 0 0;
+  vertical-align: -0.1em;
+  accent-color: var(--mavi-dolgu);
+}
+.cevap-markdown blockquote {
+  margin: 1em 0;
+  padding: 2px 0 2px 14px;
+  border-left: 3px solid var(--cizgi);
+  color: var(--soluk);
+}
+.cevap-markdown hr {
+  margin-block: 1.25em;
+  border: 0;
+  border-top: 1px solid var(--cizgi);
 }
 .cevap-markdown a {
   color: var(--mavi);
@@ -225,6 +255,7 @@
 }
 .cevap-markdown code {
   padding: 0.1em 0.25em;
+  font-size: 0.9em;
 }
 .cevap-markdown pre {
   overflow-x: auto;

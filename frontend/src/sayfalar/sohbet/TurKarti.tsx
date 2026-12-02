@@ -34,6 +34,12 @@ interface Ozellik {
 }
 
 const markdownBilesenleri: Components = {
+  // Bağlantı yeni sekmede açılır; aynı sekmede açılırsa süren sohbet ve akış kaybolur.
+  a: ({ href, children }) => (
+    <a href={href} target="_blank" rel="noopener noreferrer">
+      {children}
+    </a>
+  ),
   table: ({ children }) => (
     <div className="cevap-markdown-tablo">
       <table>{children}</table>
