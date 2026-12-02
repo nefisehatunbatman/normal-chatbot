@@ -1,0 +1,403 @@
+/*
+ * Grafikler. Kategorik renkler sabit sırayla verilir (1 mavi, 2 turuncu, 3 su yeşili, 4 sarı, 5 pembe);
+ * açık ve koyu temada renk körlüğü ayrımı ve normal görüş için doğrulandı. Tek serili grafik marka rengini kullanır.
+ * Yazı hiçbir zaman seri renginde değildir; renk yanındaki işaretle verilir.
+ */
+:root {
+  --seri-1: #2a78d6;
+  --seri-2: #eb6834;
+  --seri-3: #1baf7a;
+  --seri-4: #eda100;
+  --seri-5: #e87ba4;
+  --seri-diger: #7d8b99;
+}
+:root[data-tema='koyu'] {
+  --seri-1: #3987e5;
+  --seri-2: #d95926;
+  --seri-3: #199e70;
+  --seri-4: #c98500;
+  --seri-5: #d55181;
+  --seri-diger: #5d6f83;
+}
+
+/* Grafik / Tablo seçimi */
+.gorunum-sec {
+  display: flex;
+  width: fit-content;
+  gap: 2px;
+  padding: 2px;
+  margin: 0 0 10px;
+  border: 1px solid var(--cizgi);
+  border-radius: 8px;
+}
+.gorunum-sec button {
+  border: 0;
+  background: none;
+  padding: 4px 12px;
+  border-radius: 6px;
+  font: 500 13px var(--font);
+  color: var(--soluk);
+  cursor: pointer;
+}
+.gorunum-sec button[aria-pressed='true'] {
+  background: var(--secili);
+  color: var(--yazi);
+}
+.kagit .gorunum-sec {
+  margin: 14px 16px 4px;
+}
+
+/* Ortak gösterge (seri adları) */
+.gosterge {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  font-size: 13px;
+  color: var(--yazi);
+}
+.gosterge li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.gosterge small {
+  color: var(--soluk);
+  font-variant-numeric: tabular-nums;
+}
+i.s1,
+i.r1 {
+  background: var(--seri-1);
+}
+i.s2,
+i.r2 {
+  background: var(--seri-2);
+}
+i.s3,
+i.r3 {
+  background: var(--seri-3);
+}
+i.s4,
+i.r4 {
+  background: var(--seri-4);
+}
+i.s5,
+i.r5 {
+  background: var(--seri-5);
+}
+i.diger {
+  background: var(--seri-diger);
+}
+
+/* Yatay çubuk (dağılım) */
+.cubuk-grafik {
+  margin: 0 0 12px;
+}
+.kagit .cubuk-grafik,
+.kagit .pay-cubugu,
+.kagit .cizgi-grafik {
+  padding: 8px 16px 0;
+}
+.cubuk-grafik ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.cubuk-grafik li {
+  display: grid;
+  grid-template-columns: minmax(96px, 36%) 1fr;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+.cubuk-grafik .ad {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cubuk-grafik .iz {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.cubuk-grafik .iz i {
+  height: 18px;
+  width: calc(var(--oran) * (100% - 104px));
+  min-width: 2px;
+  background: var(--cubugu);
+  border-radius: 0 4px 4px 0;
+}
+.cubuk-grafik .tepe .iz i {
+  background: var(--mavi);
+}
+.cubuk-grafik b {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+@media (hover: hover) {
+  .cubuk-grafik li:hover .iz i {
+    background: var(--mavi);
+    opacity: 0.85;
+  }
+}
+/* Dar alanda çubuk adın altına iner. */
+@media (max-width: 520px) {
+  .cubuk-grafik li {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cubuk-grafik.oyna .iz i {
+    transform-origin: left;
+    animation: cubuk-boy calc(0.5s * var(--yavas, 1)) cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--sira) * 40ms * var(--yavas, 1));
+  }
+}
+@keyframes cubuk-boy {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* Pay çubuğu (ilk N payı) */
+.pay-cubugu {
+  margin: 0 0 12px;
+}
+.pay-cubugu .parcalar {
+  display: flex;
+  gap: 2px;
+  height: 28px;
+  margin-bottom: 10px;
+}
+.pay-cubugu .parca {
+  flex: var(--pay) 0 0;
+  min-width: 3px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  color: #fff;
+  font: 600 12.5px var(--font);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.pay-cubugu .r1 {
+  background: var(--seri-1);
+}
+.pay-cubugu .r2 {
+  background: var(--seri-2);
+}
+.pay-cubugu .r3 {
+  background: var(--seri-3);
+}
+.pay-cubugu .r4 {
+  background: var(--seri-4);
+  color: #0b0b0b;
+}
+.pay-cubugu .r5 {
+  background: var(--seri-5);
+}
+.pay-cubugu .diger {
+  background: var(--seri-diger);
+}
+@media (hover: hover) {
+  .pay-cubugu .parca:hover {
+    filter: brightness(1.08);
+  }
+}
+.pay-cubugu .gosterge i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+/* Çizgi grafik (uzun seri, birden çok seri) */
+.cizgi-grafik {
+  position: relative;
+  margin: 0 0 8px;
+}
+.cizgi-grafik .gosterge i {
+  width: 14px;
+  height: 3px;
+  border-radius: 2px;
+}
+.cizgi-grafik .cizim {
+  position: relative;
+}
+.cizgi-grafik svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.cizgi-grafik .eksen line {
+  stroke: var(--cizgi);
+  stroke-width: 1;
+}
+.cizgi-grafik text {
+  fill: var(--soluk);
+  font: 12px var(--font);
+  font-variant-numeric: tabular-nums;
+}
+.cizgi-grafik .seri path {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.cizgi-grafik .seri circle {
+  stroke: var(--yuzey);
+  stroke-width: 2;
+}
+.cizgi-grafik .s1 path {
+  stroke: var(--seri-1);
+}
+.cizgi-grafik .s1 circle {
+  fill: var(--seri-1);
+}
+.cizgi-grafik .s2 path {
+  stroke: var(--seri-2);
+}
+.cizgi-grafik .s2 circle {
+  fill: var(--seri-2);
+}
+.cizgi-grafik .s3 path {
+  stroke: var(--seri-3);
+}
+.cizgi-grafik .s3 circle {
+  fill: var(--seri-3);
+}
+.cizgi-grafik.tek .s1 path {
+  stroke: var(--mavi);
+}
+.cizgi-grafik.tek .s1 circle {
+  fill: var(--mavi);
+}
+.cizgi-grafik .imlec {
+  stroke: var(--soluk);
+  stroke-width: 1;
+}
+.cizgi-grafik .dokunma {
+  position: absolute;
+  inset: 0;
+  cursor: crosshair;
+  border-radius: 6px;
+  touch-action: pan-y;
+}
+.cizgi-grafik .dokunma:focus-visible {
+  outline: 2px solid var(--mavi);
+  outline-offset: 2px;
+}
+.cizgi-grafik .ipucu {
+  position: absolute;
+  bottom: 40px;
+  transform: translateX(var(--yon, 0%));
+  margin: 0 10px;
+  min-width: 130px;
+  padding: 6px 10px;
+  background: var(--yuzey);
+  border: 1px solid var(--cizgi);
+  border-radius: 8px;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.08);
+  font-size: 13px;
+  pointer-events: none;
+}
+.cizgi-grafik .ipucu small {
+  display: block;
+  color: var(--soluk);
+}
+.cizgi-grafik .ipucu p {
+  margin: 2px 0 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.cizgi-grafik .ipucu b {
+  color: var(--yazi);
+  font-variant-numeric: tabular-nums;
+}
+.cizgi-grafik .ipucu span {
+  color: var(--soluk);
+}
+.cizgi-grafik .ipucu i {
+  width: 12px;
+  height: 2px;
+}
+
+/* Halka (pay için daire grafik) */
+.halka {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  margin: 0 0 12px;
+}
+.kagit .halka {
+  padding: 8px 16px 0;
+}
+.halka svg {
+  width: 180px;
+  flex: none;
+}
+.halka circle {
+  fill: none;
+  transition: stroke-width 0.15s;
+}
+.halka .r1 {
+  stroke: var(--seri-1);
+}
+.halka .r2 {
+  stroke: var(--seri-2);
+}
+.halka .r3 {
+  stroke: var(--seri-3);
+}
+.halka .r4 {
+  stroke: var(--seri-4);
+}
+.halka .r5 {
+  stroke: var(--seri-5);
+}
+.halka .diger {
+  stroke: var(--seri-diger);
+}
+@media (hover: hover) {
+  .halka circle:hover {
+    stroke-width: 26px;
+  }
+}
+.halka .orta-deger {
+  fill: var(--yazi);
+  font: 650 24px var(--font);
+}
+.halka .orta-etiket {
+  fill: var(--soluk);
+  font: 11.5px var(--font);
+}
+.halka .gosterge {
+  flex: 1 1 220px;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: 8px;
+  margin: 0;
+}
+.halka .gosterge li {
+  display: grid;
+  grid-template-columns: 10px 1fr auto;
+  gap: 8px;
+}
+.halka .gosterge i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+.halka .gosterge b {
+  color: var(--yazi);
+  font-weight: 600;
+}

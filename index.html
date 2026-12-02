@@ -1,0 +1,339 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AI Chatbot</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #111827;
+            color: #f3f4f6;
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            padding: 24px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #374151;
+            padding-bottom: 16px;
+        }
+
+        h2 {
+            margin: 0 0 8px;
+        }
+
+        small {
+            color: #9ca3af;
+        }
+
+        #messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .message {
+            padding: 14px 18px;
+            border-radius: 16px;
+            max-width: 85%;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .user {
+            background: #2563eb;
+            align-self: flex-end;
+        }
+
+        .assistant {
+            background: #1f2937;
+            align-self: flex-start;
+        }
+
+        .duration {
+            display: block;
+            color: #9ca3af;
+            font-size: 12px;
+            margin-top: 10px;
+        }
+
+        form {
+            display: flex;
+            gap: 10px;
+        }
+
+        input {
+            flex: 1;
+            min-width: 0;
+            padding: 16px;
+            background: #1f2937;
+            border: 1px solid #374151;
+            border-radius: 12px;
+            color: white;
+            font-size: 16px;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 12px 20px;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+
+        #newChat {
+            background: #374151;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+        <div>
+            <h2>AI Chatbot</h2>
+            <small>Gemma 31B · Local AI Assistant</small>
+        </div>
+
+        <button id="newChat">+ Yeni Sohbet</button>
+    </header>
+
+    <div id="messages"></div>
+
+    <form id="chatForm">
+        <input
+            id="input"
+            placeholder="Mesajınızı yazın..."
+            autocomplete="off"
+            maxlength="12000"
+            required
+        >
+        <button id="send">Gönder</button>
+    </form>
+
+</div>
+
+<script>
+
+    const STORAGE_KEY = "chat_history";
+
+    const messages = document.getElementById("messages");
+    const input = document.getElementById("input");
+    const send = document.getElementById("send");
+    const newChat = document.getElementById("newChat");
+
+    // Kayıtlı sohbet geçmişini yükle
+    function loadHistory() {
+        try {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            const parsed = JSON.parse(saved || "[]");
+
+            return Array.isArray(parsed) ? parsed : [];
+        } catch (error) {
+            console.error("Geçmiş yüklenemedi:", error);
+            return [];
+        }
+    }
+
+    let chatHistory = loadHistory();
+
+    // Sohbet geçmişini tarayıcıya kaydet
+    function saveHistory() {
+        try {
+            localStorage.setItem(
+                STORAGE_KEY,
+                JSON.stringify(chatHistory)
+            );
+        } catch (error) {
+            console.error("Geçmiş kaydedilemedi:", error);
+        }
+    }
+
+    // Mesajı ekranda göster
+    function addMessage(role, content, duration = null) {
+        const div = document.createElement("div");
+
+        div.className = "message " + role;
+        div.textContent = content;
+
+        if (duration !== null) {
+            const durationElement = document.createElement("small");
+
+            durationElement.className = "duration";
+            durationElement.textContent =
+                "Yanıt süresi: " + duration + " saniye";
+
+            div.appendChild(durationElement);
+        }
+
+        messages.appendChild(div);
+        messages.scrollTop = messages.scrollHeight;
+
+        return div;
+    }
+
+    // Sayfa açıldığında eski mesajları göster
+    function renderHistory() {
+        messages.innerHTML = "";
+
+        if (chatHistory.length === 0) {
+            addMessage(
+                "assistant",
+                "Merhaba! Sana nasıl yardımcı olabilirim?"
+            );
+            return;
+        }
+
+        chatHistory.forEach(message => {
+            addMessage(
+                message.role,
+                message.content,
+                message.duration ?? null
+            );
+        });
+    }
+
+    renderHistory();
+
+    // Yeni sohbet başlat
+    newChat.addEventListener("click", () => {
+        if (!confirm("Mevcut sohbet silinsin mi?")) {
+            return;
+        }
+
+        chatHistory = [];
+        saveHistory();
+        renderHistory();
+
+        input.focus();
+    });
+
+    // Kullanıcı mesaj gönderdiğinde
+    document.getElementById("chatForm")
+        .addEventListener("submit", async (event) => {
+
+        event.preventDefault();
+
+        const text = input.value.trim();
+
+        if (!text || send.disabled) return;
+
+        // Kullanıcı mesajını ekle
+        addMessage("user", text);
+
+        chatHistory.push({
+            role: "user",
+            content: text
+        });
+
+        input.value = "";
+
+        send.disabled = true;
+        newChat.disabled = true;
+
+        const pending = addMessage(
+            "assistant",
+            "Yanıt hazırlanıyor..."
+        );
+
+        try {
+
+            // Son 29 mesajı backend'e gönder
+            const modelMessages = chatHistory
+                .slice(-29)
+                .map(message => ({
+                    role: message.role,
+                    content: message.content
+                }));
+
+            const response = await fetch("/api/chat", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    messages: modelMessages
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    typeof data.detail === "string"
+                        ? data.detail
+                        : "İstek başarısız."
+                );
+            }
+
+            // Bekleme mesajını kaldır
+            pending.remove();
+
+            // Modelin cevabını göster
+            addMessage(
+                "assistant",
+                data.answer,
+                data.duration
+            );
+
+            // Modelin cevabını geçmişe ekle
+            chatHistory.push({
+                role: "assistant",
+                content: data.answer,
+                duration: data.duration
+            });
+
+            // Tamamlanan sohbeti kalıcı olarak kaydet
+            saveHistory();
+
+        } catch (error) {
+
+            chatHistory.pop();
+            saveHistory();
+
+            pending.textContent = "Hata: " + error.message;
+            input.value = text;
+
+        } finally {
+
+            send.disabled = false;
+            newChat.disabled = false;
+
+            input.focus();
+            messages.scrollTop = messages.scrollHeight;
+        }
+    });
+
+</script>
+
+</body>
+</html>

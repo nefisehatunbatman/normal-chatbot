@@ -1,0 +1,242 @@
+.cevap-alti {
+  margin-top: 8px;
+}
+.cevap-dugme {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-size: 13px;
+  color: var(--soluk);
+}
+.cevap-dugme button,
+.cevap-dugme span {
+  padding: 4px 0;
+}
+.cevap-dugme button:hover,
+.cevap-dugme button[aria-expanded='true'] {
+  color: var(--mavi);
+}
+.cevap-dugme button[aria-expanded='true'] {
+  font-weight: 600;
+}
+.cevap-kutu {
+  margin-top: 6px;
+  padding: 14px;
+  border-radius: 10px;
+  background: var(--panel);
+  transform-origin: top left;
+  animation: buyu calc(0.16s * var(--yavas)) var(--cik);
+}
+.cevap-kutu dl {
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+.cevap-kutu dl div {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 10px;
+  font-size: 14px;
+}
+.cevap-kutu dt {
+  color: var(--soluk);
+}
+.cevap-kutu dd {
+  margin: 0;
+}
+.cevap-kutu details {
+  margin-top: 12px;
+  font-size: 13px;
+}
+.cevap-kutu summary {
+  cursor: pointer;
+  color: var(--mavi);
+  width: fit-content;
+}
+.cevap-kutu pre {
+  margin: 8px 0 0;
+  padding: 10px;
+  border-radius: 6px;
+  background: var(--yuzey);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font:
+    12.5px/1.5 Consolas,
+    monospace;
+}
+.cevap-kutu form {
+  display: grid;
+  gap: 12px;
+}
+.cevap-kutu fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+.cevap-kutu legend {
+  padding: 0;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.cevap-kutu label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 0;
+  cursor: pointer;
+  font-size: 14px;
+}
+.cevap-kutu label input {
+  accent-color: var(--mavi-dolgu);
+  width: 16px;
+  height: 16px;
+}
+.cevap-kutu form > input {
+  padding: 9px 12px;
+  border: 1px solid var(--cizgi);
+  border-radius: 8px;
+  background: var(--yuzey);
+  min-width: 0;
+  width: 100%;
+}
+
+/* Tek sayı kartı */
+.sayi-karti {
+  margin-top: 10px;
+  padding: 16px 18px;
+  border: 1px solid var(--cizgi);
+  border-radius: 12px;
+  background: var(--yuzey);
+  display: grid;
+  gap: 4px;
+  max-width: 420px;
+}
+.sayi-karti small {
+  color: var(--soluk);
+  font-size: 13px;
+}
+.sayi-karti b {
+  font-size: 32px;
+  line-height: 1.15;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.sayi-karti b span {
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--soluk);
+}
+.sayi-karti p {
+  margin: 4px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: baseline;
+  font-size: 13.5px;
+  color: var(--soluk);
+}
+.sayi-karti em {
+  font-style: normal;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.sayi-karti .artti em {
+  color: var(--olumlu, #1f7a4a);
+}
+.sayi-karti .azaldi em {
+  color: var(--hata);
+}
+
+/* Zaman grafiği */
+.zaman-grafik {
+  margin: 0 0 6px;
+  padding: 8px 4px 0;
+}
+.zaman-grafik svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.zaman-grafik rect {
+  fill: var(--cubugu);
+  stroke: none;
+}
+.zaman-grafik .tepe rect {
+  fill: var(--mavi);
+}
+@media (hover: hover) {
+  .zaman-grafik rect:hover {
+    fill: var(--mavi);
+    opacity: 0.85;
+  }
+}
+.zaman-grafik .eksen line {
+  stroke: var(--cizgi);
+  stroke-width: 1;
+}
+.zaman-grafik text {
+  fill: var(--soluk);
+  font: 12px var(--font);
+  font-variant-numeric: tabular-nums;
+}
+.kagit .zaman-grafik {
+  padding: 14px 16px 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .zaman-grafik.oyna rect {
+    transform-box: fill-box;
+    transform-origin: bottom;
+    animation: grafik-boy calc(0.5s * var(--yavas, 1)) cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--sira) * 35ms * var(--yavas, 1));
+  }
+}
+@keyframes grafik-boy {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+.cevap-markdown {
+  margin-block: 1em;
+  overflow-wrap: anywhere;
+}
+.cevap-markdown > :first-child {
+  margin-top: 0;
+}
+.cevap-markdown > :last-child {
+  margin-bottom: 0;
+}
+.cevap-markdown > .durum-etiketi + p:first-of-type {
+  display: inline;
+}
+.cevap-markdown :is(ol, ul) {
+  padding-inline-start: 1.5em;
+}
+.cevap-markdown a {
+  color: var(--mavi);
+  text-decoration: underline;
+}
+.cevap-markdown :is(pre, code) {
+  background: var(--panel);
+  border-radius: 6px;
+}
+.cevap-markdown code {
+  padding: 0.1em 0.25em;
+}
+.cevap-markdown pre {
+  overflow-x: auto;
+  padding: 10px;
+}
+.cevap-markdown pre code {
+  padding: 0;
+}
+.cevap-markdown-tablo {
+  margin-block: 1em;
+  overflow-x: auto;
+}
+.cevap-markdown :is(th, td) {
+  border: 1px solid var(--cizgi);
+}

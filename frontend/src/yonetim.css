@@ -1,0 +1,155 @@
+.yonetim .ic {
+  max-width: 940px;
+}
+.suzgec {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.suzgec input,
+.suzgec select {
+  font: inherit;
+  color: inherit;
+  padding: 9px 12px;
+  border: 1px solid var(--cizgi);
+  border-radius: 8px;
+  background: var(--yuzey);
+  min-width: 0;
+}
+.suzgec input {
+  flex: 1 1 180px;
+}
+.yonetim .orta tbody tr.secili {
+  background: var(--secili);
+}
+.yonetim td button {
+  display: block;
+  width: 100%;
+  font-weight: 600;
+}
+.yonetim td small {
+  display: block;
+  font-weight: 400;
+  font-size: 13px;
+  color: var(--soluk);
+}
+.yonetim tbody tr[class]:hover:not(.secili) {
+  background: var(--panel);
+}
+.yonetim tbody tr[class] {
+  cursor: pointer;
+}
+.yonetim .tek {
+  white-space: nowrap;
+}
+.etiketler {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.etiketler span {
+  padding: 2px 8px;
+  border-radius: 5px;
+  background: var(--yuzey2);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.aktif {
+  color: #19703f;
+  font-weight: 600;
+}
+:root[data-tema='koyu'] .aktif {
+  color: #6fd39b;
+}
+.pasif {
+  color: var(--soluk);
+}
+.govde {
+  display: grid;
+  gap: 18px;
+  padding: 20px 24px;
+  overflow-y: auto;
+  min-height: 0;
+}
+.govde p {
+  margin: 0;
+}
+.yetkiler {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+.yetkiler legend {
+  padding: 0;
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+.yetkiler label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 0;
+  cursor: pointer;
+}
+.yetkiler input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--mavi-dolgu);
+}
+.yetkiler:disabled label {
+  color: var(--soluk);
+  cursor: default;
+}
+.alan select:disabled {
+  color: var(--soluk);
+  background: var(--panel);
+}
+@media (min-width: 1081px) {
+  .yonetim:not(.raporsuz) {
+    grid-template-columns: 256px minmax(0, 1.9fr) minmax(320px, 1fr);
+  }
+}
+.satirlar li .sag {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.satirlar li.incelendi > span:first-child {
+  color: var(--soluk);
+}
+.sayfalama {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+  font-variant-numeric: tabular-nums;
+  color: var(--soluk);
+}
+.yonetim .alan .etiketler {
+  margin-top: 6px;
+}
+.gecici-sifre {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--mavi);
+  border-radius: 8px;
+  background: var(--yuzey);
+}
+.gecici-sifre code {
+  font-size: 18px;
+  letter-spacing: 0.06em;
+  user-select: all;
+}
+.gecici-sifre .not {
+  margin: 0;
+}
+.sifirla-onay {
+  display: grid;
+  gap: 8px;
+}

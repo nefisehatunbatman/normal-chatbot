@@ -1,0 +1,45 @@
+.logo {
+  display: block;
+  width: min(var(--logo-en), calc(var(--logo-boy) * var(--logo-oran, 3)));
+  height: auto;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--mavi);
+}
+.marka {
+  --logo-en: 160px;
+  --logo-boy: 56px;
+}
+.giris form {
+  --logo-en: 220px;
+  --logo-boy: 84px;
+}
+.giris form > .logo {
+  margin-bottom: 18px;
+}
+.giris-sahnesi {
+  --logo-en: min(420px, 66vw);
+  --logo-boy: 190px;
+}
+strong.logo {
+  width: auto;
+}
+.giris-sahnesi strong.logo {
+  width: max-content;
+  font-size: 44px;
+}
+:root[data-tema='koyu'][data-logo='koyu'] img.logo {
+  background: #fff;
+  padding: 6px 8px;
+  border-radius: 8px;
+  box-sizing: border-box;
+}
+:root[data-logo='acik']:not([data-tema='koyu']) img.logo {
+  background: var(--mavi-dolgu);
+  padding: 6px 8px;
+  border-radius: 8px;
+  box-sizing: border-box;
+}
+.uyari {
+  font-weight: 500;
+}

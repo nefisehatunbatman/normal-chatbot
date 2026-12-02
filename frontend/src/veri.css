@@ -1,0 +1,231 @@
+a.kimlik {
+  color: inherit;
+  text-decoration: none;
+  border-radius: 8px;
+}
+a.kimlik:hover {
+  background: var(--yuzey2);
+}
+.gizli-metin {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.veri .ic {
+  max-width: 720px;
+}
+.blok {
+  padding-block: 22px;
+  border-top: 1px solid var(--cizgi);
+  display: grid;
+  gap: 12px;
+}
+.blok h2 {
+  margin: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+.blok h2 span {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--soluk);
+}
+.blok .tema {
+  margin: 0;
+}
+.donem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.donem input,
+.donem select,
+.filtre input,
+.filtre select,
+.ad-gir input {
+  font: inherit;
+  color: inherit;
+  min-width: 0;
+  padding: 9px 11px;
+  border: 1px solid var(--cizgi);
+  border-radius: 8px;
+  background: var(--yuzey);
+}
+.donem input {
+  width: 88px;
+}
+.donem select {
+  width: 140px;
+}
+.filtre {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--panel);
+}
+.filtre .deger {
+  grid-column: 1/3;
+  grid-row: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.filtre .deger input,
+.filtre .deger select {
+  flex: 1;
+}
+.filtre > select:first-child {
+  grid-column: 1;
+}
+.filtre .dugme {
+  grid-column: 3;
+  grid-row: 2;
+  background: var(--yuzey);
+}
+.filtre small {
+  grid-column: 1/-1;
+  font-size: 13px;
+}
+.ve {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--soluk);
+  margin: 0 0 10px !important;
+}
+.dugme.sade {
+  border-color: transparent;
+  color: var(--mavi);
+}
+.sutunlar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 20px;
+}
+.sutunlar label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  cursor: pointer;
+}
+.sutunlar input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--mavi-dolgu);
+}
+.bicimler {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+  gap: 8px;
+}
+.bicimler label {
+  position: relative;
+  display: grid;
+  padding: 12px;
+  border: 1px solid var(--cizgi);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.bicimler label:hover {
+  background: var(--panel);
+}
+.bicimler label:has(:checked) {
+  border-color: var(--mavi);
+  background: var(--secili);
+}
+.bicimler label:has(:focus-visible) {
+  outline: 2px solid var(--mavi);
+  outline-offset: 2px;
+}
+.bicimler input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.bicimler b {
+  font-weight: 600;
+}
+.bicimler small {
+  color: var(--soluk);
+  font-size: 13px;
+  line-height: 1.35;
+}
+.kagit dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+  margin: 0;
+  padding: 18px 24px;
+}
+.kagit dt {
+  font-size: 13px;
+  color: var(--soluk);
+}
+.kagit dd {
+  margin: 0;
+  font-weight: 600;
+}
+.kagit .onizleme-not {
+  padding: 6px 24px 14px;
+  margin: 0;
+}
+.ad-gir {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.ad-gir input {
+  flex: 1 1 160px;
+}
+.veri .kagit .sar {
+  flex: 0 1 auto;
+  min-height: 120px;
+}
+.veri .kagit .sar td {
+  white-space: nowrap;
+}
+.onizleme {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.alt-ozet {
+  display: none;
+}
+@media (min-width: 1081px) {
+  .veri:not(.raporsuz) {
+    grid-template-columns: 256px minmax(380px, 1.1fr) minmax(0, 1fr);
+  }
+}
+@media (max-width: 1080px) {
+  .alt-ozet {
+    display: block;
+    margin-top: 8px;
+  }
+  .alt-ozet .kagit {
+    border: 1px solid var(--cizgi);
+  }
+}
+@media (max-width: 760px) {
+  .veri .ust button {
+    padding: 6px 10px;
+    margin: 0;
+    border: 1px solid var(--cizgi);
+    border-radius: 8px;
+  }
+}
+.bicimler label.pasif {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
