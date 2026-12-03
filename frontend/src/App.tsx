@@ -8,7 +8,6 @@ import { GirisSahnesi } from './parcalar/GirisSahnesi'
 import { HataSiniri } from './parcalar/HataSiniri'
 import { Giris } from './sayfalar/Giris'
 import { Hesabim } from './sayfalar/hesabim/Hesabim'
-import { Raporlar } from './sayfalar/raporlar/Raporlar'
 import { SifreYenile } from './sayfalar/SifreYenile'
 import { Sohbet } from './sayfalar/sohbet/Sohbet'
 import { Yonetim } from './sayfalar/yonetim/Yonetim'
@@ -120,7 +119,6 @@ export function App() {
   }
   const hesapta = yol.startsWith('hesabim')
   const yonetimde = yol.startsWith('yonetim') && !!kullanici?.yonetici
-  const raporda = yol.startsWith('raporlar')
 
   if (durum !== 'acik') {
     return (
@@ -170,13 +168,7 @@ export function App() {
     <TercihBaglami value={tercih}>
       {/* Bir sayfa çökerse yalnız o ekran mesaja döner; adres değişince yeniden denenir. */}
       <HataSiniri anahtar={yol}>
-        <Sohbet
-          key={sohbetNo}
-          gizli={hesapta || raporda || yonetimde}
-          kullanici={kullanici}
-          sayfa={sayfa}
-          bildir={setBildirim}
-        />
+        <Sohbet key={sohbetNo} gizli={hesapta || yonetimde} kullanici={kullanici} sayfa={sayfa} bildir={setBildirim} />
         {hesapta && kullanici && (
           <Hesabim
             bolum={bolumAl(yol)}
@@ -187,9 +179,6 @@ export function App() {
             sayfa={sayfa}
             gecmisSilindi={() => setSohbetNo((n) => n + 1)}
           />
-        )}
-        {raporda && kullanici && (
-          <Raporlar bolum={bolumAl(yol)} kullanici={kullanici} bildir={setBildirim} sayfa={sayfa} />
         )}
         {yonetimde && <Yonetim bolum={bolumAl(yol)} kullanici={kullanici} bildir={setBildirim} sayfa={sayfa} />}
       </HataSiniri>

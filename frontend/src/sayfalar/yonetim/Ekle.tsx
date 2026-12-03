@@ -1,23 +1,16 @@
 import { useState, type FormEvent } from 'react'
 import { api } from '../../api'
-import { ROLLER, type Departman, type EklenenKullanici, type Rol } from '../../api/yonetimTipleri'
+import type { EklenenKullanici } from '../../api/yonetimTipleri'
 import { hataMetni } from '../../hata'
 
 interface Ozellik {
-  departmanlar: Departman[]
   kapat: () => void
   bildir: (m: string) => void
   eklendi: (k: EklenenKullanici) => void
 }
 
-export function Ekle({ departmanlar, kapat, bildir, eklendi }: Ozellik) {
-  const [k, setK] = useState({
-    adSoyad: '',
-    eposta: '',
-    departman: departmanlar[0]?.ad ?? '',
-    rol: 'Müdür' as Rol,
-    yonetici: false,
-  })
+export function Ekle({ kapat, bildir, eklendi }: Ozellik) {
+  const [k, setK] = useState({ adSoyad: '', eposta: '', yonetici: false })
   const [bekliyor, setBekliyor] = useState(false)
   const gonder = async (e: FormEvent) => {
     e.preventDefault()
@@ -33,7 +26,7 @@ export function Ekle({ departmanlar, kapat, bildir, eklendi }: Ozellik) {
     <form className="kagit yan-gelir" onSubmit={gonder}>
       <header>
         <h2>Kullanıcı ekle</h2>
-        <p>Departmanına göre veri görür. Eklenince geçici şifresi bir kez gösterilir; ilk girişte değiştirir.</p>
+        <p>Eklenince geçici şifresi bir kez gösterilir; kullanıcı ilk girişte değiştirir.</p>
       </header>
       <div className="govde">
         <label className="alan">
@@ -44,32 +37,11 @@ export function Ekle({ departmanlar, kapat, bildir, eklendi }: Ozellik) {
           E-posta
           <input required type="email" value={k.eposta} onChange={(e) => setK({ ...k, eposta: e.target.value })} />
         </label>
-        <label className="alan">
-          Departman
-          <select value={k.departman} onChange={(e) => setK({ ...k, departman: e.target.value })}>
-            {departmanlar.map((d) => (
-              <option key={d.id}>{d.ad}</option>
-            ))}
-          </select>
-        </label>
-        <label className="alan">
-          Rol
-          <select value={k.rol} onChange={(e) => setK({ ...k, rol: e.target.value as Rol })}>
-            {ROLLER.map((r) => (
-              <option key={r}>{r}</option>
-            ))}
-          </select>
-        </label>
         <fieldset className="yetkiler">
           <legend>Yetki</legend>
           <label>
-            <input
-              type="checkbox"
-              checked={k.yonetici || k.departman === 'Genel yönetici'}
-              disabled={k.departman === 'Genel yönetici'}
-              onChange={(e) => setK({ ...k, yonetici: e.target.checked })}
-            />
-            Yönetim Paneli’ne girebilir
+            <input type="checkbox" checked={k.yonetici} onChange={(e) => setK({ ...k, yonetici: e.target.checked })} />
+            Yönetici (Yönetim Paneli’ne girebilir)
           </label>
         </fieldset>
       </div>

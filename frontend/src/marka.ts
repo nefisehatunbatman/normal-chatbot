@@ -14,7 +14,7 @@ interface Ayar {
 }
 type Lch = [l: number, c: number, h: number]
 
-export const marka: Marka = { firma: 'Firma', urun: 'ERP AI Asistan', logo: '', oran: 3 }
+export const marka: Marka = { firma: 'Firma', urun: 'AI Asistan', logo: '', oran: 3 }
 
 const dogrusal = (x: number) => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)
 const egri = (x: number) => (x <= 0.0031308 ? x * 12.92 : 1.055 * x ** (1 / 2.4) - 0.055)

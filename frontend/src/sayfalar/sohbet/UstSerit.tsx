@@ -1,7 +1,7 @@
 import { marka } from '../../marka'
 import { Ikon } from '../../parcalar/Ikon'
 
-/** Sohbet ekranının üst şeridi: telefonda sohbet listesini açan düğme, ürün adı, Veri indir bağlantısı. */
+/** Sohbet ekranının üst şeridi: telefonda sohbet listesini açan düğme ve ürün adı. */
 export function UstSerit({ panelAc }: { panelAc: () => void }) {
   return (
     <div className="ust">
@@ -15,10 +15,6 @@ export function UstSerit({ panelAc }: { panelAc: () => void }) {
         <Ikon ad="liste" />
       </button>
       {marka.urun}
-      <a className="veri-dugme ust-veri" href="#raporlar-veri" onClick={(e) => e.stopPropagation()}>
-        <Ikon ad="indir" />
-        Veri indir
-      </a>
     </div>
   )
 }

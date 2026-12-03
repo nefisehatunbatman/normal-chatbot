@@ -1,6 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import { api } from '../../api'
 import type { Cevap } from '../../api/tipler'
 import { DURUM_ETIKETI, uyariDurumu } from './durum'
 import { TurKarti } from './TurKarti'
@@ -94,7 +93,7 @@ describe('durumlar ve uyarılar', () => {
 })
 
 describe('Markdown yanıtları', () => {
-  it('LocalStorage geçmişinden başlıkları, vurguları, satır sonlarını, listeleri, kodu ve tabloyu çizer', async () => {
+  it('kayıtlı cevaptaki başlıkları, vurguları, satır sonlarını, listeleri, kodu ve tabloyu çizer', async () => {
     const metin = [
       '### Özet',
       '',
@@ -122,17 +121,8 @@ describe('Markdown yanıtları', () => {
       '',
       '[Örnek](https://example.com) [Güvensiz](javascript:alert%281%29) ![İzleyici](https://example.com/pixel.png)',
     ].join('\n')
-    const anahtar = 'normal-chatbot-conversations'
-    const kayit = JSON.stringify([
-      {
-        ozet: { id: 'eski-sohbet' },
-        turlar: [{ id: 'eski-tur', soru: 'Örnek', cevap: cevap({ metin }) }],
-      },
-    ])
-    localStorage.setItem(anahtar, kayit)
-    try {
-      const [tur] = await api.sohbet('eski-sohbet')
-      const { container } = ciz(tur.cevap)
+    {
+      const { container } = ciz(cevap({ metin }))
       expect(screen.getByRole('heading', { level: 3, name: 'Özet' })).toBeTruthy()
       expect(container.querySelector('p > strong')?.textContent).toBe('Kalın')
       expect(container.querySelector('p > em + br')?.previousElementSibling?.textContent).toBe('italik')
@@ -149,9 +139,6 @@ describe('Markdown yanıtları', () => {
       expect(baglanti.getAttribute('rel')).toBe('noopener noreferrer')
       expect(screen.getByText('Güvensiz').getAttribute('href')).toBeFalsy()
       expect(container.querySelector('img')).toBeNull()
-      expect(localStorage.getItem(anahtar)).toBe(kayit)
-    } finally {
-      localStorage.removeItem(anahtar)
     }
   })
 })

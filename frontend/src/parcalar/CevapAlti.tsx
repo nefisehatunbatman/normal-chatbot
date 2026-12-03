@@ -3,7 +3,14 @@ import { api } from '../api'
 import type { Cevap } from '../api/tipler'
 import { hataMetni } from '../hata'
 
-const SEBEPLER = ['Soruyu yanlış anladı', 'Rakam yanlış', 'Yanlış ürün/müşteri/tedarikçi', 'Eksik bilgi var', 'Diğer']
+// Arka uçtaki listeyle aynı (api/uclar/sohbet.py, SEBEPLER).
+const SEBEPLER = [
+  'Soruyu yanlış anladı',
+  'Bilgi yanlış',
+  'Eksik ya da yarım cevap',
+  'Görünüm bozuk (biçim, tablo, formül)',
+  'Diğer',
+]
 
 export function CevapAlti({ cevap, bildir }: { cevap: Cevap; bildir: (m: string) => void }) {
   const [acik, setAcik] = useState<'hesap' | 'yanlis' | null>(null)
@@ -80,7 +87,7 @@ export function CevapAlti({ cevap, bildir }: { cevap: Cevap; bildir: (m: string)
                 value={not}
                 onChange={(e) => setNot(e.target.value)}
               />
-              <p className="not">Sorunuz ve açıklamanız sistem yöneticisine gider, cevaptaki veri gitmez.</p>
+              <p className="not">Sorunuz ve açıklamanız yöneticiye iletilir.</p>
               <div className="dugmeler">
                 <button className="dugme ana" disabled={!sebep || bekliyor}>
                   Bildir

@@ -75,11 +75,12 @@ export interface SohbetOzeti {
 export interface Kullanici {
   adSoyad: string
   eposta: string
-  departman: string
+  /** Yalnızca gösterim ("Yönetici" ya da "Kullanıcı"); cevaplar role göre değişmez. */
   rol: string
+  /** Yönetim Paneli'ne girer. */
   yonetici: boolean
-  alanlar: string[]
-  tumAlanlar: string[]
+  /** Hesap silme yalnızca admin'de; admin hesabını yalnızca admin değiştirir. */
+  admin?: boolean
   /** İlk girişte ya da şifre sıfırlandıktan sonra true; değiştirilene kadar uygulama açılmaz. */
   sifreDegismeli?: boolean
 }

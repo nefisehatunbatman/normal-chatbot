@@ -1,37 +1,27 @@
-// Rol herkes için Müdür; görülen veriyi departman belirler (belgedeki Departman eşlemesi tablosu).
-export const ROLLER = ['Müdür'] as const
-export type Rol = (typeof ROLLER)[number]
+// Rol yok: kullanıcı ya Yönetici ya Kullanıcı. Cevaplar role göre değişmez.
 
-/** Kimlikler UUID metindir. Görülebilen alanlar departmandan ve rolden arka uçta türetilir. */
+/** Kimlikler UUID metindir. */
 export interface YonetilenKullanici {
   id: string
   adSoyad: string
   eposta: string
-  departman: string
-  rol: Rol
-  alanlar: string[]
   aktif: boolean
   benimHesabim: boolean
-  /** Yönetim Paneli'ne girer: Genel yönetici departmanı ya da yönetici yetkisi atanmış. */
+  /** Yönetim Paneli'ne girer. */
   yonetici: boolean
-  /** Departmanı gereği yönetici (Genel yönetici); yetki ekrandan kaldırılamaz. */
-  yoneticiSabit: boolean
+  /** Her zaman yönetici; yalnızca admin değiştirir; silinemez. */
+  admin: boolean
 }
-export type YeniKullanici = Pick<YonetilenKullanici, 'adSoyad' | 'eposta' | 'departman' | 'rol' | 'yonetici'>
-export type YetkiDegisikligi = Pick<YonetilenKullanici, 'rol' | 'departman' | 'aktif' | 'yonetici'>
+export type YeniKullanici = Pick<YonetilenKullanici, 'adSoyad' | 'eposta' | 'yonetici'>
+export type YetkiDegisikligi = Pick<YonetilenKullanici, 'aktif' | 'yonetici'>
 /** Ekleme yanıtı: geçici şifre yalnız burada, bir kez gelir; hiçbir yerde saklanmaz. */
 export interface EklenenKullanici extends YonetilenKullanici {
   geciciSifre: string
 }
-export interface Departman {
-  id: string
-  ad: string
-  kisi: number
-  alanlar: string[]
-}
+/** "Bu cevap yanlış" bildirimi. */
 export interface KarsilanamayanSoru {
   id: string
-  tur: 'cevaplanamadi' | 'yanlis'
+  tur: 'yanlis'
   soru: string
   tarih: string
   sebep: string
@@ -43,7 +33,7 @@ export interface DenetimKaydi {
   id: string
   kim: string
   zaman: string
-  islem: 'soru' | 'indirme' | 'yetki' | 'giris' | 'bildirim'
+  islem: 'soru' | 'yetki' | 'giris' | 'bildirim'
   ayrinti: string
 }
 export interface DenetimSayfasi {
@@ -64,7 +54,8 @@ export interface YonetimApi {
   /** Yeni geçici şifre (bir kez gelir); kullanıcının açık oturumları kapanır. */
   sifreSifirla(id: string): Promise<{ geciciSifre: string }>
   yetkiKaydet(id: string, y: YetkiDegisikligi): Promise<YonetilenKullanici>
-  departmanlar(): Promise<Departman[]>
+  /** Yalnızca admin; sohbetleri silinir, denetim kaydı kalır. */
+  kullaniciSil(id: string): Promise<void>
   karsilanamayanlar(): Promise<KarsilanamayanSoru[]>
   incelendi(id: string, incelendi: boolean): Promise<KarsilanamayanSoru>
   denetim(s: DenetimSuzgeci): Promise<DenetimSayfasi>

@@ -29,7 +29,7 @@ export function Profil({
   }
   return (
     <>
-      <p className="acik-metin">E-posta, departman ve rolü yalnızca sistem yöneticisi değiştirebilir.</p>
+      <p className="acik-metin">E-posta ve yetkiyi yalnızca yönetici değiştirebilir.</p>
       <form className="form" onSubmit={kaydet}>
         <label className="alan">
           Ad soyad
@@ -40,11 +40,7 @@ export function Profil({
           <input value={kullanici.eposta} readOnly />
         </label>
         <label className="alan">
-          Departman
-          <input value={kullanici.departman} readOnly />
-        </label>
-        <label className="alan">
-          Rol
+          Yetki
           <input value={kullanici.rol} readOnly />
         </label>
         <div className="tam dugmeler">

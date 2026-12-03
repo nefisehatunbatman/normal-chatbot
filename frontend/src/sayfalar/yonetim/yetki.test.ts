@@ -1,88 +1,62 @@
 import { describe, expect, it } from 'vitest'
-import type { Departman, YonetilenKullanici } from '../../api/yonetimTipleri'
-import { soruSuz } from './Sorular'
+import type { KarsilanamayanSoru, YonetilenKullanici } from '../../api/yonetimTipleri'
 import { sayfaSayisi } from './Denetim'
-import { ayniMi, etiketMetinleri, kullaniciSuz, tahminAlan, taslakYap, yoneticiTahmini } from './yetki'
+import { soruSuz } from './Sorular'
+import { ayniMi, kullaniciSuz, silinebilir, taslakYap, yetkiAdi } from './yetki'
 
-const HEPSI = ['Satış', 'Satın alma', 'Stok', 'Finans', 'Üretim']
-const departmanlar: Departman[] = [
-  { id: 'd0', ad: 'Genel yönetici', kisi: 1, alanlar: HEPSI },
-  { id: 'd1', ad: 'Satış yöneticisi', kisi: 3, alanlar: ['Satış', 'Stok'] },
-  { id: 'd2', ad: 'Finans yöneticisi', kisi: 1, alanlar: ['Satış', 'Satın alma'] },
-]
-const kisi = (p: Partial<YonetilenKullanici>): YonetilenKullanici => ({
-  id: 'k',
-  adSoyad: 'Kullanıcı',
-  eposta: 'k@sirket.test',
-  departman: 'Satış yöneticisi',
-  rol: 'Müdür',
-  alanlar: [],
+const kisi = (o: Partial<YonetilenKullanici> = {}): YonetilenKullanici => ({
+  id: 'k1',
+  adSoyad: 'Deneme Kişi',
+  eposta: 'deneme@ornek.test',
   aktif: true,
   benimHesabim: false,
   yonetici: false,
-  yoneticiSabit: false,
-  ...p,
+  admin: false,
+  ...o,
 })
 
-const soru = (id: string, tur: 'yanlis' | 'cevaplanamadi', incelendi: boolean) => ({
+const soru = (id: string, incelendi: boolean): KarsilanamayanSoru => ({
   id,
-  tur,
+  tur: 'yanlis',
+  soru: 'Soru ' + id,
+  tarih: '2026-01-01T00:00:00Z',
+  sebep: 'Bilgi yanlış',
   incelendi,
-  soru: '',
-  tarih: '',
-  sebep: '',
 })
 
-describe('görülecek alan tahmini', () => {
-  it('görülen veriyi yalnız departman belirler (rol herkes için Müdür)', () => {
-    expect(
-      tahminAlan({ rol: 'Müdür', departman: 'Satış yöneticisi', aktif: true, yonetici: false }, departmanlar),
-    ).toEqual(['Satış', 'Stok'])
-    expect(
-      tahminAlan({ rol: 'Müdür', departman: 'Genel yönetici', aktif: true, yonetici: false }, departmanlar),
-    ).toEqual(HEPSI)
+describe('yetki kuralları', () => {
+  it('taslak yalnız durum ve yöneticiliği taşır; değişiklik doğru algılanır', () => {
+    const t = taslakYap(kisi({ yonetici: true }))
+    expect(t).toEqual({ aktif: true, yonetici: true })
+    expect(ayniMi(t, { aktif: true, yonetici: true })).toBe(true)
+    expect(ayniMi(t, { aktif: false, yonetici: true })).toBe(false)
   })
-  it('bilinmeyen departman boş liste verir, uydurmaz', () => {
-    expect(tahminAlan({ rol: 'Müdür', departman: 'Yok', aktif: true, yonetici: false }, departmanlar)).toEqual([])
+  it('yetki adı: Admin, Yönetici ya da Kullanıcı (rol yok)', () => {
+    expect(yetkiAdi(kisi({ admin: true, yonetici: true }))).toBe('Admin')
+    expect(yetkiAdi(kisi({ yonetici: true }))).toBe('Yönetici')
+    expect(yetkiAdi(kisi())).toBe('Kullanıcı')
   })
-})
-
-describe('etiketler', () => {
-  it('hepsi için tek etiket, boşsa "Alan yok"', () => {
-    expect(etiketMetinleri(HEPSI, HEPSI)).toEqual(['Tüm alanlar'])
-    expect(etiketMetinleri([], HEPSI)).toEqual(['Alan yok'])
-    expect(etiketMetinleri(['Stok'], HEPSI)).toEqual(['Stok'])
-  })
-})
-
-describe('taslak', () => {
-  it('yalnız rol, departman ve durum karşılaştırılır', () => {
-    const k = kisi({ alanlar: ['Satış'] })
-    expect(ayniMi(taslakYap(k), taslakYap({ ...k, alanlar: [] }))).toBe(true)
-    expect(ayniMi(taslakYap(k), { ...taslakYap(k), aktif: false })).toBe(false)
-    expect(ayniMi(taslakYap(k), { ...taslakYap(k), yonetici: true })).toBe(false)
-  })
-})
-
-describe('yönetici', () => {
-  it('Genel yönetici departmanı her zaman yönetici; ötekiler yalnız işaretle', () => {
-    expect(yoneticiTahmini({ rol: 'Müdür', departman: 'Genel yönetici', aktif: true, yonetici: false })).toBe(true)
-    expect(yoneticiTahmini({ rol: 'Müdür', departman: 'Satış yöneticisi', aktif: true, yonetici: false })).toBe(false)
-    expect(yoneticiTahmini({ rol: 'Müdür', departman: 'Satış yöneticisi', aktif: true, yonetici: true })).toBe(true)
+  it('silme yalnız admin içindir; admin hesabı ve kendi hesabı silinemez', () => {
+    expect(silinebilir({ admin: true }, kisi())).toBe(true)
+    expect(silinebilir({ admin: false }, kisi())).toBe(false)
+    expect(silinebilir({ admin: true }, kisi({ admin: true }))).toBe(false)
+    expect(silinebilir({ admin: true }, kisi({ benimHesabim: true }))).toBe(false)
   })
 })
 
 describe('süzgeçler', () => {
-  it('kullanıcı aramasında Türkçe büyük-küçük harf doğru eşleşir', () => {
-    const l = [kisi({ id: '1', adSoyad: 'İsmail Işık' }), kisi({ id: '2', adSoyad: 'Ayşe Kaya' })]
+  it('kullanıcı aramasında Türkçe büyük-küçük harf doğru eşleşir; yetkiye göre süzülür', () => {
+    const l = [kisi({ id: '1', adSoyad: 'İsmail Işık', yonetici: true }), kisi({ id: '2', adSoyad: 'Ayşe Kaya' })]
     expect(kullaniciSuz(l, 'ismail ışık', '').map((k) => k.id)).toEqual(['1'])
-    expect(kullaniciSuz(l, '', 'Müdür').map((k) => k.id)).toEqual(['1', '2'])
+    expect(kullaniciSuz(l, '', 'yonetici').map((k) => k.id)).toEqual(['1'])
+    expect(kullaniciSuz(l, '', 'kullanici').map((k) => k.id)).toEqual(['2'])
+    expect(kullaniciSuz(l, '', '')).toHaveLength(2)
   })
-  it('sorular türe ve inceleme durumuna göre süzülür', () => {
-    const l = [soru('a', 'yanlis', false), soru('b', 'cevaplanamadi', true), soru('c', 'yanlis', true)]
-    expect(soruSuz(l, '', 'bekleyen').map((x) => x.id)).toEqual(['a'])
-    expect(soruSuz(l, 'yanlis', 'incelendi').map((x) => x.id)).toEqual(['c'])
-    expect(soruSuz(l, '', 'hepsi')).toHaveLength(3)
+  it('bildirimler inceleme durumuna göre süzülür', () => {
+    const l = [soru('a', false), soru('b', true)]
+    expect(soruSuz(l, 'bekleyen').map((x) => x.id)).toEqual(['a'])
+    expect(soruSuz(l, 'incelendi').map((x) => x.id)).toEqual(['b'])
+    expect(soruSuz(l, 'hepsi')).toHaveLength(2)
   })
   it('denetim sayfa sayısı en az 1', () => {
     expect(sayfaSayisi({ toplam: 0, boyut: 20 })).toBe(1)

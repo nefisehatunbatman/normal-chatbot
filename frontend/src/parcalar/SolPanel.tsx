@@ -30,7 +30,7 @@ export function SolPanel({ kullanici, sohbetler, acikId, sec, yeni, sayfa }: Oze
   const bulunan = sohbetler
     .filter((s) => s.baslik.toLocaleLowerCase('tr').includes(q))
     .toSorted((a, b) => b.guncelleme.localeCompare(a.guncelleme))
-  // Kişi menüsü (Hesabım, Çıkış) ortak bileşende: KisiMenusu. Yönetim Paneli Hesabım'ın bölüm listesinde.
+  // Kişi menüsü (Hesabım, Yönetim Paneli, Çıkış) ortak bileşende: KisiMenusu.
 
   return (
     <aside className="sol" aria-label="Sohbetler">
@@ -41,10 +41,6 @@ export function SolPanel({ kullanici, sohbetler, acikId, sec, yeni, sayfa }: Oze
       <button className="yeni" onClick={yeni}>
         <Ikon ad="arti" />
         Yeni sohbet
-      </button>
-      <button className="veri-dugme" onClick={() => sayfa('Raporlar ve Veri İndirme')}>
-        <Ikon ad="indir" />
-        Veri indir
       </button>
       <input
         className="ara"

@@ -46,7 +46,7 @@ export function YanPanel({ kok, bolumler, acik, kullanici, etiket, kapat, rozet,
       <a className="yeni" href="#sohbet">
         Sohbete dön
       </a>
-      {/* Sohbet ekranındaki "Yeni sohbet" + "Veri indir" düzeniyle aynı: ikinci düğme çerçeveli. */}
+      {/* İkinci düğme çerçeveli. */}
       {geri && (
         <a className="veri-dugme" href={`#${geri.adres}`}>
           {geri.ad}

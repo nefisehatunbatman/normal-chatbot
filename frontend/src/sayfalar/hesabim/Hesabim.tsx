@@ -6,14 +6,12 @@ import { Guvenlik } from './Guvenlik'
 import { Profil } from './Profil'
 import { Tercih } from './Tercih'
 import { Veri } from './Veri'
-import { Yetkiler } from './Yetkiler'
 import { ADRESLER } from '../../yol'
 
 const BOLUMLER: [string, string][] = [
   ['profil', 'Profil'],
   ['guvenlik', 'Güvenlik'],
   ['tercihler', 'Tercihler'],
-  ['yetkilerim', 'Yetkilerim'],
   ['veri', 'Veri ve geçmiş'],
 ]
 
@@ -29,7 +27,7 @@ export interface HesapOzellik {
 
 export function Hesabim({ bolum, kullanici, setKullanici, tercihKaydet, bildir, sayfa, gecmisSilindi }: HesapOzellik) {
   const acik = (BOLUMLER.find(([k]) => k === bolum) ?? BOLUMLER[0])[0]
-  // Yönetim Paneli yalnızca yöneticiye (arka uçta Genel yönetici rolü) ve listenin en sonunda görünür:
+  // Yönetim Paneli yalnızca yöneticiye ve listenin en sonunda görünür (profil menüsünde de var):
   // öteki kullanıcılarda öğe hiç çizilmez, üstteki bölümler yer değiştirmez.
   const bekleyen = useBekleyen(kullanici.yonetici)
   const baglantilar = kullanici.yonetici
@@ -52,8 +50,7 @@ export function Hesabim({ bolum, kullanici, setKullanici, tercihKaydet, bildir, 
       {acik === 'profil' && <Profil kullanici={kullanici} setKullanici={setKullanici} bildir={bildir} />}
       {acik === 'guvenlik' && <Guvenlik bildir={bildir} />}
       {acik === 'tercihler' && <Tercih kaydet={tercihKaydet} />}
-      {acik === 'yetkilerim' && <Yetkiler kullanici={kullanici} />}
-      {acik === 'veri' && <Veri bildir={bildir} sayfa={sayfa} gecmisSilindi={gecmisSilindi} />}
+      {acik === 'veri' && <Veri bildir={bildir} gecmisSilindi={gecmisSilindi} />}
     </BolumSayfasi>
   )
 }

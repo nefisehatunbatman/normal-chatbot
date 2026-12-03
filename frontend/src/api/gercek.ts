@@ -64,7 +64,9 @@ export const gercekApi: Api = {
   yetkiKaydet: async (id, y) => (await gonder('/yonetim/kullanicilar/' + encodeURIComponent(id), y, 'PATCH')).json(),
   sifreSifirla: async (id) =>
     (await gonder('/yonetim/kullanicilar/' + encodeURIComponent(id) + '/sifre-sifirla', {})).json(),
-  departmanlar: () => json('/yonetim/departmanlar'),
+  kullaniciSil: async (id) => {
+    await iste('/yonetim/kullanicilar/' + encodeURIComponent(id), { method: 'DELETE' })
+  },
   karsilanamayanlar: () => json('/yonetim/karsilanamayan'),
   incelendi: async (id, incelendi) =>
     (await gonder('/yonetim/karsilanamayan/' + encodeURIComponent(id), { incelendi }, 'PATCH')).json(),

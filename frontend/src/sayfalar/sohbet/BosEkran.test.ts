@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { hazirSorular } from './BosEkran'
+import { ilkAd, ORNEKLER } from './BosEkran'
 
-describe('hazır sorular', () => {
-  it('yalnız görebildiği alanların sorularını gösterir', () => {
-    const gruplar = hazirSorular(['Stok'], false)
-    expect(gruplar.map((g) => g.baslik)).toEqual(['Tablo ve yazı'])
-    expect(gruplar[0].sorular.every(([, alan]) => alan === 'Stok')).toBe(true)
+describe('boş sohbet ekranı', () => {
+  it('örnek sorular ERP verisine bağlı değil ve tekrar etmez', () => {
+    const sorular = ORNEKLER.map(([s]) => s)
+    expect(new Set(sorular).size).toBe(sorular.length)
+    expect(sorular.join(' ')).not.toMatch(/stok|müşteri|satış/i)
   })
-  it('uyarı soruları yalnız tanıtımda çıkar', () => {
-    expect(hazirSorular(['Satış', 'Stok'], false).some((g) => g.baslik === 'Uyarılar')).toBe(false)
-    expect(hazirSorular(['Satış', 'Stok'], true).some((g) => g.baslik === 'Uyarılar')).toBe(true)
+  it('selamlamada yalnız ilk adı kullanır', () => {
+    expect(ilkAd('  Ayşe Nur Kaya ')).toBe('Ayşe')
+    expect(ilkAd(undefined)).toBe('')
   })
 })

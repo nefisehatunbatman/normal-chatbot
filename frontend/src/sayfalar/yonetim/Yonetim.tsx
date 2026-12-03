@@ -1,28 +1,26 @@
 import { useEffect, useState } from 'react'
 import { api } from '../../api'
 import type { Kullanici } from '../../api/tipler'
-import type { Departman, EklenenKullanici, YetkiDegisikligi, YonetilenKullanici } from '../../api/yonetimTipleri'
+import type { EklenenKullanici, YetkiDegisikligi, YonetilenKullanici } from '../../api/yonetimTipleri'
 import { useBekleyen } from '../../bekleyen'
 import { onayHazirla } from '../../hareket'
 import { hataMetni } from '../../hata'
 import { BolumSayfasi } from '../../parcalar/BolumSayfasi'
 import { Denetim } from './Denetim'
-import { Departmanlar } from './Departmanlar'
 import { Ekle } from './Ekle'
 import { KullaniciPaneli } from './KullaniciPaneli'
 import { Kullanicilar } from './Kullanicilar'
 import { Sorular } from './Sorular'
-import { ayniMi, taslakYap } from './yetki'
+import { ayniMi, silinebilir, taslakYap } from './yetki'
 import { ADRESLER } from '../../yol'
 
 const BOLUMLER: [string, string][] = [
   ['kullanicilar', 'Kullanıcılar'],
-  ['departmanlar', 'Departmanlar'],
-  ['sorular', 'Karşılanamayan sorular'],
+  ['sorular', 'Bildirilen cevaplar'],
   ['denetim', 'Denetim kaydı'],
 ]
 const ONCE_KAYDET = 'Önce değişikliği kaydedin ya da vazgeçin.'
-// Yönetim Paneli, Hesabım'ın bölüm listesinden açılır; geri dönüş de oraya.
+// Yönetim Paneli profil menüsünden ve Hesabım'ın bölüm listesinden açılır; geri dönüş Hesabım'a da olur.
 const HESABIMA = { ad: 'Hesabıma dön', adres: ADRESLER['Hesabım'] }
 
 interface Ozellik {
@@ -35,7 +33,6 @@ interface Ozellik {
 export function Yonetim({ bolum, kullanici, bildir, sayfa }: Ozellik) {
   const bekleyen = useBekleyen(true)
   const [liste, setListe] = useState<YonetilenKullanici[] | null>(null)
-  const [departmanlar, setDepartmanlar] = useState<Departman[]>([])
   const [seciliId, setSeciliId] = useState('')
   const [taslak, setTaslak] = useState<YetkiDegisikligi | null>(null)
   const [ekle, setEkle] = useState(false)
@@ -43,7 +40,6 @@ export function Yonetim({ bolum, kullanici, bildir, sayfa }: Ozellik) {
   // Yeni verilen geçici şifre: yalnız ilgili kullanıcının panelinde, bir kez gösterilir.
   const [gecici, setGecici] = useState<{ id: string; sifre: string } | null>(null)
   const acik = (BOLUMLER.find(([b]) => b === bolum) ?? BOLUMLER[0])[0]
-  const hepsi = kullanici.tumAlanlar
   const secili = liste?.find((k) => k.id === seciliId)
   const degisti = !!secili && !!taslak && !ayniMi(taslak, taslakYap(secili))
   const kullanicilarda = acik === 'kullanicilar'
@@ -54,13 +50,6 @@ export function Yonetim({ bolum, kullanici, bildir, sayfa }: Ozellik) {
       .then(setListe)
       .catch((e) => bildir(hataMetni(e)))
   }, [bildir])
-  // Kullanıcı listesi değişince departmanlardaki kişi sayıları da tazelenir.
-  useEffect(() => {
-    api
-      .departmanlar()
-      .then(setDepartmanlar)
-      .catch((e) => bildir(hataMetni(e)))
-  }, [bildir, liste])
 
   const sec = (k: YonetilenKullanici) => {
     if (degisti && k.id !== seciliId) return bildir(ONCE_KAYDET)
@@ -105,7 +94,22 @@ export function Yonetim({ bolum, kullanici, bildir, sayfa }: Ozellik) {
       setListe((l) => l?.map((k) => (k.id === y.id ? y : k)) ?? null)
       setTaslak(taslakYap(y))
       onay()
-      bildir('Yetki kaydedildi.')
+      bildir('Değişiklik kaydedildi.')
+    } catch (e) {
+      bildir(hataMetni(e))
+    } finally {
+      setBekliyor(false)
+    }
+  }
+  const sil = async () => {
+    setBekliyor(true)
+    try {
+      await api.kullaniciSil(seciliId)
+      setListe((l) => l?.filter((k) => k.id !== seciliId) ?? null)
+      setSeciliId('')
+      setTaslak(null)
+      setGecici(null)
+      bildir('Hesap silindi.')
     } catch (e) {
       bildir(hataMetni(e))
     } finally {
@@ -121,8 +125,7 @@ export function Yonetim({ bolum, kullanici, bildir, sayfa }: Ozellik) {
   }
 
   let yan = null
-  if (kullanicilarda && ekle)
-    yan = <Ekle departmanlar={departmanlar} kapat={() => setEkle(false)} bildir={bildir} eklendi={eklendi} />
+  if (kullanicilarda && ekle) yan = <Ekle kapat={() => setEkle(false)} bildir={bildir} eklendi={eklendi} />
   else if (kullanicilarda && secili && taslak)
     yan = (
       <KullaniciPaneli
@@ -130,8 +133,6 @@ export function Yonetim({ bolum, kullanici, bildir, sayfa }: Ozellik) {
         secili={secili}
         taslak={taslak}
         setTaslak={setTaslak}
-        departmanlar={departmanlar}
-        hepsi={hepsi}
         degisti={degisti}
         bekliyor={bekliyor}
         kaydet={kaydet}
@@ -139,6 +140,7 @@ export function Yonetim({ bolum, kullanici, bildir, sayfa }: Ozellik) {
         gecici={gecici?.id === secili.id ? gecici.sifre : null}
         geciciKapat={() => setGecici(null)}
         sifreSifirla={sifreSifirla}
+        sil={silinebilir(kullanici, secili) ? sil : undefined}
       />
     )
 
@@ -158,18 +160,7 @@ export function Yonetim({ bolum, kullanici, bildir, sayfa }: Ozellik) {
       yan={yan}
       yanEtiket="Kullanıcı ayrıntısı"
     >
-      {kullanicilarda && (
-        <Kullanicilar
-          departmanlar={departmanlar}
-          liste={liste}
-          taslak={taslak}
-          seciliId={seciliId}
-          hepsi={hepsi}
-          sec={sec}
-          ekle={ekleAc}
-        />
-      )}
-      {acik === 'departmanlar' && <Departmanlar liste={departmanlar} hepsi={hepsi} />}
+      {kullanicilarda && <Kullanicilar liste={liste} taslak={taslak} seciliId={seciliId} sec={sec} ekle={ekleAc} />}
       {acik === 'sorular' && <Sorular bildir={bildir} />}
       {acik === 'denetim' && <Denetim bildir={bildir} />}
     </BolumSayfasi>

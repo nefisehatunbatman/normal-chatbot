@@ -1,10 +1,8 @@
-// Menüdeki sayfa adlarının adresleri. Adres #kok-bolum biçimindedir (örnek: #raporlar-veri).
+// Menüdeki sayfa adlarının adresleri. Adres #kok-bolum biçimindedir (örnek: #hesabim-profil).
 export const ADRESLER: Record<string, string> = {
   Hesabım: 'hesabim-profil',
-  'Raporlar ve Veri İndirme': 'raporlar-veri',
   'Yönetim Paneli': 'yonetim-kullanicilar',
-  'İndirme geçmişi': 'raporlar-gecmis',
 }
 
-/** "raporlar-gecmis" → "gecmis" */
+/** "hesabim-guvenlik" → "guvenlik" */
 export const bolumAl = (yol: string) => yol.split('-')[1] ?? ''

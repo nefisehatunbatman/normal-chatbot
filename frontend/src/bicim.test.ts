@@ -52,8 +52,8 @@ describe('hata metni', () => {
 
 describe('adresler', () => {
   it('menü adları adrese, adres bölüme çevrilir', () => {
-    expect(ADRESLER['Raporlar ve Veri İndirme']).toBe('raporlar-veri')
-    expect(bolumAl('raporlar-gecmis')).toBe('gecmis')
+    expect(ADRESLER['Yönetim Paneli']).toBe('yonetim-kullanicilar')
+    expect(bolumAl('hesabim-guvenlik')).toBe('guvenlik')
     expect(bolumAl('sohbet')).toBe('')
   })
 })

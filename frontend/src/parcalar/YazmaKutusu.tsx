@@ -35,7 +35,7 @@ export function YazmaKutusu({
         rows={1}
         value={metin}
         disabled={kilitli}
-        placeholder="ERP hakkında bir soru sorun"
+        placeholder="Bir soru sorun"
         aria-label="Soru"
         onChange={(e) => setMetin(e.target.value)}
         onKeyDown={(e) => {

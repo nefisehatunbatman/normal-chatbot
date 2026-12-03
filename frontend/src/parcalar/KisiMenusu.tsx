@@ -9,8 +9,8 @@ interface Ozellik {
   sayfa: (ad: string) => void
 }
 
-/** Sol menünün altındaki kullanıcı bilgisi ve açılır menü (Hesabım, Çıkış). Sohbet, Hesabım,
- * Yönetim Paneli ve Raporlar'da aynı bileşen; dışarı tıklayınca ya da Escape ile kapanır. */
+/** Sol menünün altındaki kullanıcı bilgisi ve açılır menü: Hesabım, yalnızca yöneticiye Yönetim Paneli,
+ * Çıkış. Sohbet, Hesabım ve Yönetim Paneli'nde aynı bileşen; dışarı tıklayınca ya da Escape ile kapanır. */
 export function KisiMenusu({ kullanici, sayfa }: Ozellik) {
   const [menu, setMenu] = useState(false)
   const bekleyen = useBekleyen(!!kullanici?.yonetici)
@@ -41,14 +41,17 @@ export function KisiMenusu({ kullanici, sayfa }: Ozellik) {
     <div className="kisi" ref={kisi}>
       {menu && (
         <div className="menu">
-          <button onClick={() => git('Hesabım')}>
-            Hesabım
-            {bekleyen > 0 && (
-              <span className="rozet" title={rozetMetni(bekleyen)}>
-                {bekleyen}
-              </span>
-            )}
-          </button>
+          <button onClick={() => git('Hesabım')}>Hesabım</button>
+          {kullanici?.yonetici && (
+            <button onClick={() => git('Yönetim Paneli')}>
+              Yönetim Paneli
+              {bekleyen > 0 && (
+                <span className="rozet" title={rozetMetni(bekleyen)}>
+                  {bekleyen}
+                </span>
+              )}
+            </button>
+          )}
           <hr />
           <button onClick={() => git('Çıkış')}>Çıkış</button>
         </div>

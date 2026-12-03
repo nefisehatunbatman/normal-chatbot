@@ -3,7 +3,7 @@ import { api } from '../../api'
 import { hataMetni } from '../../hata'
 import type { HesapOzellik } from './Hesabim'
 
-export function Veri({ bildir, sayfa, gecmisSilindi }: Pick<HesapOzellik, 'bildir' | 'sayfa' | 'gecmisSilindi'>) {
+export function Veri({ bildir, gecmisSilindi }: Pick<HesapOzellik, 'bildir' | 'gecmisSilindi'>) {
   const [onay, setOnay] = useState(false)
   const [bekliyor, setBekliyor] = useState(false)
   const sil = async () => {
@@ -21,16 +21,8 @@ export function Veri({ bildir, sayfa, gecmisSilindi }: Pick<HesapOzellik, 'bildi
   }
   return (
     <>
-      <p className="acik-metin">Sohbetlerinizi ve indirme geçmişinizi buradan yönetirsiniz.</p>
+      <p className="acik-metin">Sohbet geçmişinizi buradan yönetirsiniz.</p>
       <ul className="satirlar">
-        <li>
-          <span>
-            İndirme geçmişi<small>Daha önce indirdiğiniz dosyalar</small>
-          </span>
-          <button className="dugme" onClick={() => sayfa('İndirme geçmişi')}>
-            Geçmişi aç
-          </button>
-        </li>
         <li>
           <span>
             Sohbet geçmişi

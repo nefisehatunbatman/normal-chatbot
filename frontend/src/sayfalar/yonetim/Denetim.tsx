@@ -4,7 +4,7 @@ import type { DenetimSayfasi } from '../../api/yonetimTipleri'
 import { hataMetni } from '../../hata'
 import { tarihYaz, useTercih } from '../../tercih'
 
-const ISLEM = { soru: 'Soru', indirme: 'İndirme', yetki: 'Yetki', giris: 'Giriş', bildirim: 'Bildirim' }
+const ISLEM = { soru: 'Soru', yetki: 'Yönetim', giris: 'Giriş', bildirim: 'Bildirim' }
 const saat = (z: string) => new Date(z).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })
 export const sayfaSayisi = (v: Pick<DenetimSayfasi, 'toplam' | 'boyut'>) => Math.max(1, Math.ceil(v.toplam / v.boyut))
 
@@ -36,7 +36,9 @@ export function Denetim({ bildir }: { bildir: (m: string) => void }) {
   const son = veri ? sayfaSayisi(veri) : 1
   return (
     <>
-      <p className="acik-metin">Kim, ne zaman, ne sordu ya da ne indirdi. Kayıtlar değiştirilemez ve silinemez.</p>
+      <p className="acik-metin">
+        Kim, ne zaman ne yaptı: giriş, soru (metni yazılmaz), yönetim işlemleri ve bildirimler. Kayıtlar değiştirilemez.
+      </p>
       <div className="suzgec">
         <input
           type="search"

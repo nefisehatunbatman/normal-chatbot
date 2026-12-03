@@ -182,9 +182,7 @@ export function Sohbet({ gizli, kullanici, sayfa, bildir }: Ozellik) {
         <UstSerit panelAc={() => setPanel(true)} />
         <div className="akis" ref={akis} onScroll={kaydirildi}>
           <div className="ic" aria-live="polite">
-            {turlar.length === 0 && !acikId && kullanici && (
-              <BosEkran kullanici={kullanici} gonder={gonder} tanitim={SAHTE} />
-            )}
+            {turlar.length === 0 && !acikId && kullanici && <BosEkran kullanici={kullanici} gonder={gonder} />}
             {turlar.map((t, i) => (
               <TurKarti
                 key={t.id}
@@ -208,7 +206,9 @@ export function Sohbet({ gizli, kullanici, sayfa, bildir }: Ozellik) {
         <div className="kutu">
           <div className="ic">
             <YazmaKutusu kilitli={mesgul} gonder={gonder} durdur={durdur} />
-            <p className="dip">Verileriniz şirket sunucusunda kalır. Yalnızca yetkili olduğunuz alanlar yanıtlanır.</p>
+            <p className="dip">
+              Sohbetleriniz şirket sunucusunda kalır. Asistan hata yapabilir; önemli bilgileri doğrulayın.
+            </p>
           </div>
         </div>
       </main>

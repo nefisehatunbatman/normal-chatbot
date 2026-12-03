@@ -11,11 +11,8 @@ vi.mock('../bekleyen', () => ({ useBekleyen: (y: boolean) => (y ? 3 : 0), rozetM
 const kisi = (yonetici: boolean): Kullanici => ({
   adSoyad: 'Deneme Kişi',
   eposta: 'deneme@ornek.test',
-  departman: '',
-  rol: yonetici ? 'Genel yönetici' : 'Satış yöneticisi',
+  rol: yonetici ? 'Yönetici' : 'Kullanıcı',
   yonetici,
-  alanlar: [],
-  tumAlanlar: [],
 })
 
 function hesabim(k: Kullanici) {
@@ -34,13 +31,27 @@ function hesabim(k: Kullanici) {
 }
 
 describe('Yönetim Paneli bağlantısı', () => {
-  it('kişi menüsünde artık yok (yönetici için de)', () => {
+  it('profil menüsünde yöneticiye Hesabım, Yönetim Paneli ve Çıkış görünür', () => {
+    const sayfa = vi.fn<(ad: string) => void>()
     render(
-      <SolPanel kullanici={kisi(true)} sohbetler={[]} acikId={null} sec={() => {}} yeni={() => {}} sayfa={() => {}} />,
+      <SolPanel kullanici={kisi(true)} sohbetler={[]} acikId={null} sec={() => {}} yeni={() => {}} sayfa={sayfa} />,
     )
     fireEvent.click(screen.getByRole('button', { name: /Deneme Kişi/ }))
     expect(screen.getByRole('button', { name: /Hesabım/ })).toBeTruthy()
-    expect(screen.queryByRole('button', { name: /Yönetim/ })).toBeNull() // eski adıyla da yok
+    expect(screen.getByRole('button', { name: 'Çıkış' })).toBeTruthy()
+    const yonetim = screen.getByRole('button', { name: /Yönetim Paneli/ })
+    expect(yonetim.textContent).toContain('3') // bekleyen bildirim rozeti
+    fireEvent.click(yonetim)
+    expect(sayfa).toHaveBeenCalledWith('Yönetim Paneli')
+  })
+
+  it('profil menüsünde yönetici olmayana Yönetim Paneli yok', () => {
+    render(
+      <SolPanel kullanici={kisi(false)} sohbetler={[]} acikId={null} sec={() => {}} yeni={() => {}} sayfa={() => {}} />,
+    )
+    fireEvent.click(screen.getByRole('button', { name: /Deneme Kişi/ }))
+    expect(screen.getByRole('button', { name: /Hesabım/ })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: /Yönetim/ })).toBeNull()
   })
 
   it('yöneticiye Hesabım bölümlerinin sonunda, Yönetim Paneli sayfasına gider', () => {
@@ -96,6 +107,7 @@ describe('kişi menüsü her sayfada', () => {
     )
     const menu = menuyuAc(within(screen.getByRole('complementary', { name: 'Hesap bölümleri' })))
     expect(menu.getByRole('button', { name: /Hesabım/ })).toBeTruthy()
+    expect(menu.queryByRole('button', { name: /Yönetim Paneli/ })).toBeNull()
     fireEvent.click(menu.getByRole('button', { name: 'Çıkış' }))
     expect(sayfa).toHaveBeenCalledWith('Çıkış')
   })

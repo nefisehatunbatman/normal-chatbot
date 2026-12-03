@@ -1,21 +1,11 @@
 import { useState } from 'react'
-import {
-  ROLLER,
-  type Departman,
-  type Rol,
-  type YetkiDegisikligi,
-  type YonetilenKullanici,
-} from '../../api/yonetimTipleri'
-import { Etiketler } from './Etiketler'
+import type { YetkiDegisikligi, YonetilenKullanici } from '../../api/yonetimTipleri'
 import { GeciciSifre } from './GeciciSifre'
-import { GENEL_YONETICI, rolNotu, tahminAlan, yoneticiTahmini } from './yetki'
 
 interface Ozellik {
   secili: YonetilenKullanici
   taslak: YetkiDegisikligi
   setTaslak: (t: YetkiDegisikligi) => void
-  departmanlar: Departman[]
-  hepsi: string[]
   degisti: boolean
   bekliyor: boolean
   kaydet: () => void
@@ -24,54 +14,36 @@ interface Ozellik {
   gecici: string | null
   geciciKapat: () => void
   sifreSifirla: () => void
+  /** Yalnızca admin'e ve silinebilir hesapta verilir. */
+  sil?: () => void
 }
 
-/** Sağ bölmede seçili kullanıcının rolü, departmanı, durumu, yöneticiliği ve şifre sıfırlama. */
+type Onay = 'sifirla' | 'sil' | null
+const ONAY_METNI = {
+  sifirla: 'Açık oturumları kapanacak ve yeni bir geçici şifre verilecek.',
+  sil: 'Hesap ve bütün sohbetleri silinecek; denetim kaydı kalır. Bu işlem geri alınamaz.',
+}
+
+/** Sağ bölmede seçili kullanıcının durumu, yöneticiliği, şifre sıfırlama ve silme. */
 export function KullaniciPaneli(o: Ozellik) {
-  const { secili, taslak, setTaslak, departmanlar, hepsi, degisti, bekliyor } = o
-  const [sifirlaOnay, setSifirlaOnay] = useState(false)
-  const sabit = taslak.departman === GENEL_YONETICI
+  const { secili, taslak, setTaslak, degisti, bekliyor } = o
+  const [onay, setOnay] = useState<Onay>(null)
+  const kilitli = secili.benimHesabim || secili.admin
+  const onayla = () => {
+    setOnay(null)
+    if (onay === 'sifirla') o.sifreSifirla()
+    else o.sil?.()
+  }
   return (
     <div className="kagit yan-gelir">
       <header>
         <h2>{secili.adSoyad}</h2>
-        <p>
-          {secili.eposta}, {secili.departman}
-        </p>
+        <p>{secili.eposta}</p>
       </header>
       <div className="govde">
         {o.gecici && <GeciciSifre kisi={secili.adSoyad} sifre={o.gecici} kapat={o.geciciKapat} />}
-        <label className="alan">
-          Rol
-          <select
-            value={taslak.rol}
-            disabled={secili.benimHesabim}
-            onChange={(e) => setTaslak({ ...taslak, rol: e.target.value as Rol })}
-          >
-            {ROLLER.map((r) => (
-              <option key={r}>{r}</option>
-            ))}
-          </select>
-        </label>
-        <label className="alan">
-          Departman
-          <select
-            value={taslak.departman}
-            disabled={secili.benimHesabim}
-            onChange={(e) => setTaslak({ ...taslak, departman: e.target.value })}
-          >
-            {departmanlar.map((d) => (
-              <option key={d.id}>{d.ad}</option>
-            ))}
-          </select>
-        </label>
-        <div className="alan">
-          <span>Görebildiği veriler</span>
-          <Etiketler alanlar={tahminAlan(taslak, departmanlar)} hepsi={hepsi} />
-          <small className="not">{rolNotu()}</small>
-        </div>
         <fieldset className="yetkiler" disabled={secili.benimHesabim}>
-          <legend>Durum</legend>
+          <legend>Durum ve yetki</legend>
           <label>
             <input
               type="checkbox"
@@ -83,45 +55,49 @@ export function KullaniciPaneli(o: Ozellik) {
           <label>
             <input
               type="checkbox"
-              checked={yoneticiTahmini(taslak)}
-              disabled={sabit}
+              checked={taslak.yonetici}
+              disabled={kilitli}
               onChange={(e) => setTaslak({ ...taslak, yonetici: e.target.checked })}
             />
-            Yönetim Paneli’ne girebilir
+            Yönetici (Yönetim Paneli’ne girebilir)
           </label>
         </fieldset>
         <p className="not">
           {secili.benimHesabim
-            ? 'Kendi departmanınızı, durumunuzu ve yöneticiliğinizi değiştiremezsiniz.'
-            : sabit
-              ? 'Genel yönetici her zaman Yönetim Paneli’ne girer. Görebildiği veriyi departman belirler.'
-              : 'Yetki her soruda ve her indirmede yeniden kontrol edilir.'}
+            ? 'Kendi durumunuzu ve yöneticiliğinizi değiştiremezsiniz.'
+            : secili.admin
+              ? 'Admin her zaman yöneticidir ve silinemez.'
+              : 'Pasif yapılan kullanıcının açık oturumları hemen kapanır.'}
         </p>
         {!secili.benimHesabim &&
-          (sifirlaOnay ? (
+          (onay ? (
             <div className="sifirla-onay">
-              <p className="not">Açık oturumları kapanacak ve yeni bir geçici şifre verilecek.</p>
+              <p className="not">{ONAY_METNI[onay]}</p>
               <div className="dugmeler">
                 <button
                   type="button"
-                  className="dugme ana"
+                  className={onay === 'sil' ? 'dugme sil' : 'dugme ana'}
                   disabled={bekliyor}
-                  onClick={() => {
-                    setSifirlaOnay(false)
-                    o.sifreSifirla()
-                  }}
+                  onClick={onayla}
                 >
-                  Şifreyi sıfırla
+                  {onay === 'sil' ? 'Evet, hesabı sil' : 'Şifreyi sıfırla'}
                 </button>
-                <button type="button" className="dugme" onClick={() => setSifirlaOnay(false)}>
+                <button type="button" className="dugme" autoFocus onClick={() => setOnay(null)}>
                   Vazgeç
                 </button>
               </div>
             </div>
           ) : (
-            <button type="button" className="dugme" disabled={bekliyor} onClick={() => setSifirlaOnay(true)}>
-              Şifre sıfırla
-            </button>
+            <div className="dugmeler">
+              <button type="button" className="dugme" disabled={bekliyor} onClick={() => setOnay('sifirla')}>
+                Şifre sıfırla
+              </button>
+              {o.sil && (
+                <button type="button" className="dugme sil" disabled={bekliyor} onClick={() => setOnay('sil')}>
+                  Hesabı sil
+                </button>
+              )}
+            </div>
           ))}
       </div>
       <footer>
